@@ -5,6 +5,7 @@ from flask import Flask, jsonify, render_template, request
 from utils.db import get_db_connection, init_db, log_event, get_recent_events
 import json
 import socket
+import random
 
 app = Flask(__name__)
 
@@ -12,7 +13,8 @@ app = Flask(__name__)
 system_status = {
     "backend_down": False,
     "db_broken": False,
-    "cpu_overload": False
+    "cpu_overload": False,
+    "memory_leak": False
 }
 
 hostname = socket.gethostname()
@@ -20,9 +22,9 @@ hostname = socket.gethostname()
 @app.before_request
 def check_status():
     if system_status["backend_down"] and request.endpoint not in ['status', 'recover_backend']:
-        return "Backend is currently DEAD 💀. DevOps forgot to pay the AWS bill.", 500
+        return "🔥 500 INTERNAL SERVER ERROR 🔥\nSomeone deployed on Friday. The DevOps team is crying.", 500
     if system_status["cpu_overload"] and request.endpoint not in ['status', 'recover_backend']:
-        time.sleep(2) # simulate slowness
+        time.sleep(random.uniform(1.5, 3.0)) # simulate severe lag
 
 @app.route('/')
 def index():
@@ -31,58 +33,75 @@ def index():
 @app.route('/kill-backend', methods=['POST'])
 def kill_backend():
     system_status["backend_down"] = True
-    log_event("kill-backend", "critical", "Backend killed intentionally by user. Oops.")
-    return jsonify({"message": "Backend killed successfully. RIP 🪦."})
+    log_event("friday-deploy", "critical", "Pushed to main at 4:59 PM on Friday. Production is burning 🔥.")
+    return jsonify({"message": "Backend killed! Rip production."})
 
 @app.route('/recover-backend', methods=['POST'])
 def recover_backend():
     system_status["backend_down"] = False
-    log_event("recover-backend", "healthy", "Backend recovered magically 🧙‍♂️.")
+    log_event("coffee-driven-dev", "healthy", "Senior Dev finished their coffee and fixed the outage ☕.")
     return jsonify({"message": "Backend recovered! System is healing."})
 
 @app.route('/overload', methods=['POST'])
 def overload():
-    log_event("overload", "warning", "CPU overload initiated. Hamster wheel spinning fast 🐹.")
+    log_event("crypto-mining", "warning", "Intern deployed a Dogecoin miner to the Kubernetes cluster 🐕.")
     system_status["cpu_overload"] = True
     
     def cpu_hog():
-        # Spin CPU for 15 seconds
         end_time = time.time() + 15
         while time.time() < end_time:
             pass
         system_status["cpu_overload"] = False
-        log_event("overload-recovered", "healthy", "CPU cooled down 🧊.")
+        log_event("auto-scale", "healthy", "Horizontal Pod Autoscaler kicked in! CPU cooled down 🧊.")
         
     threading.Thread(target=cpu_hog).start()
-    return jsonify({"message": "Overloading CPU... Please hold on to your pods."})
+    return jsonify({"message": "Overloading CPU... It's getting hot in here."})
 
 @app.route('/break-db', methods=['POST'])
 def break_db():
     system_status["db_broken"] = True
-    log_event("break-db", "critical", "Database connection severed ✂️. Little Bobby Tables strikes again.")
-    # Automatically recover after 20 seconds to simulate self-healing via k8s or reconnects
+    log_event("drop-tables", "critical", "Someone ran 'DROP TABLE users;' in production 💥. It's always DNS, except when it's the DB.")
+    
     def heal_db():
         time.sleep(20)
         system_status["db_broken"] = False
-        log_event("recover-db", "healthy", "Database connection restored 🔌.")
+        log_event("db-restored", "healthy", "DB restored from yesterday's snapshot. We lost some data, but we're alive 📈.")
         
     threading.Thread(target=heal_db).start()
-    return jsonify({"message": "Database broken! It will auto-recover in 20 seconds."})
+    return jsonify({"message": "Database broken! Recoving from backup in 20 seconds..."})
+
+@app.route('/memory-leak', methods=['POST'])
+def memory_leak():
+    system_status["memory_leak"] = True
+    log_event("oom-kill", "critical", "Found a Memory Leak! Java heap space is crying right now ☕.")
+    
+    def leak():
+        fake_memory = []
+        for _ in range(50):
+            time.sleep(0.3)
+            fake_memory.append(" " * 10**6) # allocating fake memory
+        system_status["memory_leak"] = False
+        log_event("oom-reclaimed", "healthy", "K8s OOMKiller destroyed the pod. Memory freed 💀 -> 🟢.")
+        
+    threading.Thread(target=leak).start()
+    return jsonify({"message": "Memory Leak initiated. Watch the RAM go BRRR."})
 
 @app.route('/status', methods=['GET'])
 def status():
-    # Return JSON status for frontend
     overall_status = "Healthy"
     color = "green"
     
     if system_status["backend_down"]:
-        overall_status = "Backend Down"
+        overall_status = "Backend Down (Friday Deploy)"
         color = "red"
     elif system_status["db_broken"]:
-        overall_status = "Database Broken"
+        overall_status = "DB Dropped (Oops)"
         color = "red"
+    elif system_status["memory_leak"]:
+        overall_status = "OOM Warning (Memory Leak)"
+        color = "orange"
     elif system_status["cpu_overload"]:
-        overall_status = "High Load"
+        overall_status = "High Load (Mining Crypto)"
         color = "orange"
         
     return jsonify({
@@ -94,13 +113,12 @@ def status():
 @app.route('/logs', methods=['GET'])
 def logs():
     if system_status["db_broken"]:
-        return jsonify([{"timestamp": "", "action": "DB Error", "status": "critical", "message": "Cannot fetch logs: DB is broken! Wait for it to recover."}])
+        return jsonify([{"timestamp": "", "action": "DB ERROR", "status": "critical", "message": "Can't reach MySQL. The DB admin is currently hyperventilating."}])
     events = get_recent_events()
     return jsonify(events)
 
 @app.route('/metrics', methods=['GET'])
 def metrics():
-    # Basic metrics hook for Prometheus integration (mocked)
     return jsonify({
         "requests_total": 4200,
         "errors_total": 69,
@@ -109,30 +127,20 @@ def metrics():
 
 @app.route('/healthz', methods=['GET'])
 def health_check():
-    # Liveness probe endpoint
     if system_status["backend_down"]:
         return "Unhealthy", 500
-    if system_status["db_broken"]:
-        # The app might still be alive and able to serve static pages, but we fail liveness to simulate a crash
-        pass 
     return "OK", 200
 
 @app.route('/readyz', methods=['GET'])
 def readiness_check():
-    # Readiness probe endpoint
     if system_status["backend_down"]:
         return "Not Ready", 500
     if system_status["db_broken"]:
-        # If DB is required to serve traffic, return 500 to stop getting traffic
         return "DB Down", 500
     return "Ready", 200
 
 if __name__ == '__main__':
-    # Initialize DB schema if not exists
-    # Sleep to allow DB container to start up in Docker Compose
     time.sleep(2)
     init_db()
-    # Adding a starting log
-    log_event("startup", "healthy", "Pod starting up fresh and clean 🌱.")
-    # Flask app start
+    log_event("pod-start", "healthy", "Pod started successfully. Ready to serve packets 🚀.")
     app.run(host='0.0.0.0', port=5000)

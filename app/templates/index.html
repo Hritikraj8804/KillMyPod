@@ -3,43 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KillMyPod 💀</title>
+    <title>KillMyPod | Premium Chaos Simulator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <!-- Load FontAwesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>💀 KillMyPod Simulator 💀</h1>
-            <p>Kill Your Own App. Let's practice some Chaos Engineering.</p>
-            <p class="pod-info"><strong>Serving from pod:</strong> <code>{{ hostname }}</code></p>
+
+    <div id="toast-container"></div>
+    
+    <div id="meme-modal" class="meme-modal">
+        <img id="meme-img" src="" alt="Chaos Meme">
+        <p id="meme-caption"></p>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <header class="header glass-panel">
+            <div class="brand">
+                <div class="brand-icon"><i class="ri-flashlight-fill"></i></div>
+                <h1>KillMyPod</h1>
+            </div>
+            <div class="system-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Uptime SLA</span>
+                    <span class="meta-value highlight" id="uptime-counter">00:00:00</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Active Pod</span>
+                    <span class="meta-value">{{ hostname }}</span>
+                </div>
+            </div>
         </header>
 
-        <div class="status-panel">
-            <h2>System Status: <span id="status-indicator" class="status-green">Healthy</span></h2>
+        <!-- Top Metrics -->
+        <div class="grid-top">
+            <div class="metric-card glass-panel" id="status-card">
+                <div class="metric-header">
+                    <span>System Health</span>
+                    <i class="ri-heart-pulse-line"></i>
+                </div>
+                <div class="metric-value-container">
+                    <span class="metric-value text-emerald" id="status-indicator">Healthy</span>
+                </div>
+                <div id="recovery-timer" class="meta-label text-amber hidden" style="margin-top: auto;">
+                    Auto-healing in <span id="countdown" style="font-family: var(--font-mono); font-size: 1rem;">--</span>s
+                </div>
+            </div>
+            
+            <div class="metric-card glass-panel">
+                <div class="metric-header">
+                    <span>CPU Utilization</span>
+                    <i class="ri-cpu-line"></i>
+                </div>
+                <div class="metric-value-container">
+                    <span class="metric-value" id="cpu-val">12</span><span class="meta-label">%</span>
+                </div>
+                <div class="bar-track" style="margin-top: auto;">
+                    <div class="bar-fill bg-emerald" id="cpu-bar" style="width: 12%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-card glass-panel">
+                <div class="metric-header">
+                    <span>Memory Allocation</span>
+                    <i class="ri-ram-2-line"></i>
+                </div>
+                <div class="metric-value-container">
+                    <span class="metric-value" id="ram-val">22</span><span class="meta-label">%</span>
+                </div>
+                <div class="bar-track" style="margin-top: auto;">
+                    <div class="bar-fill bg-cyan" id="ram-bar" style="width: 22%;"></div>
+                </div>
+            </div>
         </div>
 
-        <div class="controls-panel">
-            <button class="btn btn-danger" onclick="triggerAction('/kill-backend')">
-                <i class="fa-solid fa-skull"></i> Kill Backend
-            </button>
-            <button class="btn btn-warning" onclick="triggerAction('/overload')">
-                <i class="fa-solid fa-fire"></i> Overload Server
-            </button>
-            <button class="btn btn-primary" onclick="triggerAction('/break-db')">
-                <i class="fa-solid fa-database"></i> Break Database
-            </button>
-            <!-- Hidden recovery button -->
-            <button class="btn btn-success" onclick="triggerAction('/recover-backend')" id="recover-btn" style="display:none;">
-                <i class="fa-solid fa-heart-pulse"></i> Recover Backend
-            </button>
+        <!-- Main Interactive Area -->
+        <div class="grid-main">
+            <!-- Controls -->
+            <div class="controls-card glass-panel">
+                <div class="controls-header">
+                    <h2>Chaos Injection Points</h2>
+                </div>
+                <div class="btn-grid">
+                    <button class="action-btn btn-danger" onclick="triggerChaos('/kill-backend', 'deploy', this)">
+                        <i class="ri-error-warning-fill"></i>
+                        <span>Friday Deploy Simulator</span>
+                        <span class="meta-label">Crash Backend via 500</span>
+                    </button>
+                    <button class="action-btn btn-warning" onclick="triggerChaos('/overload', 'cpu', this)">
+                        <i class="ri-coins-fill"></i>
+                        <span>Mine Dogecoin</span>
+                        <span class="meta-label">Spike CPU to 100%</span>
+                    </button>
+                    <button class="action-btn btn-info" onclick="triggerChaos('/break-db', 'db', this)">
+                        <i class="ri-database-2-fill"></i>
+                        <span>DROP TABLE users;</span>
+                        <span class="meta-label">Sever DB Connection</span>
+                    </button>
+                    <button class="action-btn btn-purple" onclick="triggerChaos('/memory-leak', 'ram', this)">
+                        <i class="ri-cup-fill"></i>
+                        <span>Java Heap Space</span>
+                        <span class="meta-label">Trigger Memory Leak</span>
+                    </button>
+                </div>
+                <button class="recover-btn hidden" id="recover-btn" onclick="triggerChaos('/recover-backend', 'recover', this)">
+                    <i class="ri-magic-line"></i> Restore Primary Systems
+                </button>
+            </div>
+
+            <!-- Probes -->
+            <div class="probes-card glass-panel">
+                <h2>Kubernetes Probes</h2>
+                <div class="probe-item">
+                    <span class="probe-name">GET /healthz</span>
+                    <div class="probe-status status-ok" id="probe-healthz">
+                        <div class="status-dot"></div> <span class="val">200 OK</span>
+                    </div>
+                </div>
+                <div class="probe-item">
+                    <span class="probe-name">GET /readyz</span>
+                    <div class="probe-status status-ok" id="probe-readyz">
+                        <div class="status-dot"></div> <span class="val">200 Ready</span>
+                    </div>
+                </div>
+                <div class="probe-item">
+                    <span class="probe-name">tcp/3306 (MySQL)</span>
+                    <div class="probe-status status-ok" id="probe-db">
+                        <div class="status-dot"></div> <span class="val">Connected</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="logs-panel">
-            <h2>Live Logs <button onclick="fetchLogs()" class="btn-small"><i class="fa-solid fa-rotate-right"></i></button></h2>
-            <div id="logs-container" class="terminal">
-                <!-- Logs will appear here -->
+        <!-- Terminal -->
+        <div class="terminal-card">
+            <div class="terminal-header">
+                <div class="mac-dots">
+                    <div class="mac-dot dot-red"></div>
+                    <div class="mac-dot dot-yellow"></div>
+                    <div class="mac-dot dot-green"></div>
+                </div>
+                <span class="terminal-title">kubectl logs -f deployment/killmypod-web</span>
+                <span style="margin-left: auto; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);" id="log-count">0 lines</span>
+            </div>
+            <div class="terminal-body" id="logs-container">
+                <div class="log-entry log-healthy"><span class="log-time">[system]</span><span class="log-message">Initializing live log stream...</span></div>
             </div>
         </div>
     </div>
