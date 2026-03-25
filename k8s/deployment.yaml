@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: killmypod-web
+  labels:
+    app: killmypod-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: killmypod-web
+  template:
+    metadata:
+      labels:
+        app: killmypod-web
+    spec:
+      containers:
+      - name: web
+        image: hritikraj8804/killmypod-web:latest # Replace with your image
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+        env:
+        - name: DB_HOST
+          value: "killmypod-db.default.svc.cluster.local"
+        - name: DB_USER
+          value: "killmypod_user"
+        - name: DB_PASSWORD
+          value: "killmypod_pass"
+        - name: DB_NAME
+          value: "killmypod_db"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: killmypod-db
+  labels:
+    app: killmypod-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: killmypod-db
+  template:
+    metadata:
+      labels:
+        app: killmypod-db
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "rootpass"
+        - name: MYSQL_DATABASE
+          value: "killmypod_db"
+        - name: MYSQL_USER
+          value: "killmypod_user"
+        - name: MYSQL_PASSWORD
+          value: "killmypod_pass"
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-initdb
+          mountPath: /docker-entrypoint-initdb.d
+        livenessProbe:
+          exec:
+            command: ["mysqladmin", "ping", "-h", "localhost"]
+          initialDelaySeconds: 30
+          periodSeconds: 10
+      volumes:
+      - name: mysql-initdb
+        configMap:
+          name: killmypod-db-init

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KillMyPod 💀</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Load FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💀 KillMyPod Simulator 💀</h1>
+            <p>Kill Your Own App. Let's practice some Chaos Engineering.</p>
+            <p class="pod-info"><strong>Serving from pod:</strong> <code>{{ hostname }}</code></p>
+        </header>
+
+        <div class="status-panel">
+            <h2>System Status: <span id="status-indicator" class="status-green">Healthy</span></h2>
+        </div>
+
+        <div class="controls-panel">
+            <button class="btn btn-danger" onclick="triggerAction('/kill-backend')">
+                <i class="fa-solid fa-skull"></i> Kill Backend
+            </button>
+            <button class="btn btn-warning" onclick="triggerAction('/overload')">
+                <i class="fa-solid fa-fire"></i> Overload Server
+            </button>
+            <button class="btn btn-primary" onclick="triggerAction('/break-db')">
+                <i class="fa-solid fa-database"></i> Break Database
+            </button>
+            <!-- Hidden recovery button -->
+            <button class="btn btn-success" onclick="triggerAction('/recover-backend')" id="recover-btn" style="display:none;">
+                <i class="fa-solid fa-heart-pulse"></i> Recover Backend
+            </button>
+        </div>
+
+        <div class="logs-panel">
+            <h2>Live Logs <button onclick="fetchLogs()" class="btn-small"><i class="fa-solid fa-rotate-right"></i></button></h2>
+            <div id="logs-container" class="terminal">
+                <!-- Logs will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

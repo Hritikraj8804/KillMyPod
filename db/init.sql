@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS killmypod_db;
+USE killmypod_db;
+
+CREATE TABLE IF NOT EXISTS events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(255) NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    message TEXT,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);

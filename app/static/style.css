@@ -1,0 +1,110 @@
+:root {
+    --bg-color: #1a1b26;
+    --card-bg: #24283b;
+    --text-color: #a9b1d6;
+    --red: #f7768e;
+    --orange: #ff9e64;
+    --green: #9ece6a;
+    --blue: #7aa2f7;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    max-width: 800px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    text-align: center;
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+header h1 {
+    margin-top: 0;
+    color: var(--red);
+}
+
+.pod-info {
+    opacity: 0.8;
+    font-size: 0.9em;
+}
+
+.status-panel, .controls-panel, .logs-panel {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.status-green { color: var(--green); }
+.status-orange { color: var(--orange); }
+.status-red { color: var(--red); text-shadow: 0 0 5px rgba(247, 118, 142, 0.5); }
+
+.controls-panel {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    color: #1a1b26;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-danger { background-color: var(--red); }
+.btn-warning { background-color: var(--orange); }
+.btn-primary { background-color: var(--blue); }
+.btn-success { background-color: var(--green); }
+.btn-small { background: transparent; color: var(--text-color); border: 1px solid var(--text-color); border-radius: 4px; cursor: pointer; padding: 4px 8px; }
+
+.terminal {
+    background-color: #0f0f14;
+    padding: 15px;
+    border-radius: 6px;
+    font-family: 'Courier New', Courier, monospace;
+    height: 300px;
+    overflow-y: auto;
+    font-size: 14px;
+    border-left: 4px solid var(--blue);
+}
+
+.log-entry { margin-bottom: 8px; border-bottom: 1px solid #1f2335; padding-bottom: 4px; }
+.log-time { color: #565f89; margin-right: 10px; }
+.log-healthy { color: var(--green); }
+.log-warning { color: var(--orange); }
+.log-critical { color: var(--red); font-weight: bold; }
